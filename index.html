@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#2563eb">
+
+    <title>Controle de Notebooks</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+    <main class="container">
+        <header class="header">
+            <h1>Controle de Notebooks Carrinho F</h1>
+            <p>Selecione os notebooks que deseja retirar.</p>
+        </header>
+
+        <section class="card" aria-labelledby="titulo-notebooks">
+            <h2 id="titulo-notebooks">Notebooks</h2>
+
+            <div id="notebooks" class="notebooks-grid">
+                <!-- Os 40 notebooks serão criados pelo JavaScript -->
+            </div>
+        </section>
+
+        <div class="card" aria-labelledby="selected-notebooks">
+            <strong>Notebooks selecionados:</strong>
+
+            <p><span id="selecionados">
+                Nenhum notebook selecionado
+            </span></p>
+
+            <p><button type="button" id="btn-limpar">
+                Limpar seleção
+            </button></p>
+        </div>
+
+        <section class="card" aria-labelledby="titulo-emprestimo">
+            <h2 id="titulo-emprestimo">Novo empréstimo</h2>
+
+            <form id="form-emprestimo">
+                <div class="form-group">
+                    <label for="professor">Nome do professor</label>
+
+                    <input
+                        type="text"
+                        id="professor"
+                        name="professor"
+                        placeholder="Digite seu nome"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="btn-emprestar">
+                    Retirar notebooks
+                </button>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="titulo-ativos">
+            <h2 id="titulo-ativos">Empréstimos ativos</h2>
+
+            <div id="emprestimos">
+                <p class="empty-state">
+                    Nenhum empréstimo ativo.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="dialog-devolucao">
+        <form method="dialog" class="dialog-content">
+            <h2>Devolver notebooks</h2>
+
+            <p id="mensagem-devolucao">
+                Deseja devolver estes notebooks?
+            </p>
+
+            <div class="dialog-actions">
+                <button type="button" id="btn-cancelar-devolucao">
+                    Não
+                </button>
+
+                <button type="button" id="btn-confirmar-devolucao">
+                    Sim, devolver
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
