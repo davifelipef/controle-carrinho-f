@@ -34,6 +34,14 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
+    const url = new URL(event.request.url);
+
+    // Deixa requisições externas, como a API do Google Apps Script,
+    // passarem diretamente para a rede.
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
     event.respondWith(
         caches.match(event.request)
             .then(resposta => {

@@ -23,6 +23,10 @@ button {
     cursor: pointer;
 }
 
+button:disabled {
+    cursor: not-allowed;
+}
+
 .container {
     width: min(100% - 2rem, 900px);
     margin: 0 auto;
@@ -55,6 +59,8 @@ button {
     margin-bottom: 1rem;
     font-size: 1.25rem;
 }
+
+/* Notebooks */
 
 .notebooks-grid {
     display: grid;
@@ -115,7 +121,6 @@ button {
 }
 
 #btn-limpar:disabled {
-    cursor: not-allowed;
     opacity: 0.5;
 }
 
@@ -145,6 +150,10 @@ button {
 }
 
 #btn-emprestar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
     width: 100%;
     padding: 0.9rem;
     border: none;
@@ -160,7 +169,6 @@ button {
 }
 
 #btn-emprestar:disabled {
-    cursor: not-allowed;
     opacity: 0.5;
 }
 
@@ -171,6 +179,17 @@ button {
     color: #6b7280;
     text-align: center;
 }
+
+.loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem 0;
+    color: #6b7280;
+}
+
+/* Card de empréstimo */
 
 .emprestimo {
     display: flex;
@@ -201,6 +220,10 @@ button {
 }
 
 .btn-devolver {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     flex-shrink: 0;
     padding: 0.7rem 1rem;
     border: none;
@@ -214,19 +237,34 @@ button {
     background-color: #b91c1c;
 }
 
-/* Diálogo */
-
-.dialog-content {
-    width: min(100% - 2rem, 400px);
-    margin: auto;
-    padding: 1.5rem;
-    border: none;
-    border-radius: 12px;
-    background-color: #ffffff;
+.btn-devolver:disabled {
+    opacity: 0.6;
 }
 
-.dialog-content::backdrop {
+/* Diálogo */
+
+#dialog-devolucao {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100% - 2rem, 400px);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background-color: transparent;
+}
+
+#dialog-devolucao::backdrop {
     background-color: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-content {
+    width: 100%;
+    padding: 1.5rem;
+    border-radius: 12px;
+    background-color: #ffffff;
 }
 
 .dialog-content h2 {
@@ -244,6 +282,10 @@ button {
 }
 
 .dialog-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     padding: 0.7rem 1rem;
     border: none;
     border-radius: 8px;
@@ -256,6 +298,27 @@ button {
 #btn-confirmar-devolucao {
     background-color: #dc2626;
     color: #ffffff;
+}
+
+#btn-confirmar-devolucao:disabled {
+    opacity: 0.6;
+}
+
+/* Indicador de carregamento */
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar 0.7s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Responsividade */

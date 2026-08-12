@@ -19,6 +19,9 @@ const notebooksSelecionados = new Set();
 
 let emprestimos = [];
 let emprestimoParaDevolver = null;
+let carregandoEmprestimos = false;
+let salvandoEmprestimo = false;
+let devolvendoEmprestimo = false;
 
 function criarNotebooks() {
     for (let numero = 1; numero <= TOTAL_NOTEBOOKS; numero++) {
@@ -38,6 +41,10 @@ function criarNotebooks() {
 }
 
 function alternarSelecao(numero, button) {
+    if (salvandoEmprestimo || devolvendoEmprestimo) {
+        return;
+    }
+
     if (notebooksSelecionados.has(numero)) {
         notebooksSelecionados.delete(numero);
         button.classList.remove("selected");
@@ -64,11 +71,15 @@ function atualizarSelecionados() {
         .map(numero => String(numero).padStart(2, "0"))
         .join(", ");
 
-    btnEmprestar.disabled = false;
-    btnLimpar.disabled = false;
+    btnEmprestar.disabled = salvandoEmprestimo;
+    btnLimpar.disabled = salvandoEmprestimo;
 }
 
 function limparSelecao() {
+    if (salvandoEmprestimo || devolvendoEmprestimo) {
+        return;
+    }
+
     notebooksSelecionados.clear();
 
     document
@@ -81,20 +92,32 @@ function limparSelecao() {
 }
 
 async function carregarEmprestimos() {
+    carregandoEmprestimos = true;
+
+    emprestimosContainer.innerHTML = `
+        <div class="loading-state">
+            <span class="spinner"></span>
+            <span>Carregando empréstimos...</span>
+        </div>
+    `;
+
     try {
         const resposta = await fetch(
             `${API_URL}?acao=listar`
         );
 
         if (!resposta.ok) {
-            throw new Error("Não foi possível consultar os empréstimos.");
+            throw new Error(
+                "Não foi possível consultar os empréstimos."
+            );
         }
 
         const dados = await resposta.json();
 
         if (!dados.sucesso) {
             throw new Error(
-                dados.erro || "Erro ao consultar os empréstimos."
+                dados.erro ||
+                "Erro ao consultar os empréstimos."
             );
         }
 
@@ -102,9 +125,15 @@ async function carregarEmprestimos() {
 
         renderizarEmprestimos();
 
-        console.log("Empréstimos carregados:", emprestimos);
+        console.log(
+            "Empréstimos carregados:",
+            emprestimos
+        );
     } catch (erro) {
-        console.error("Erro ao carregar empréstimos:", erro);
+        console.error(
+            "Erro ao carregar empréstimos:",
+            erro
+        );
 
         emprestimosContainer.innerHTML = `
             <p class="empty-state">
@@ -112,6 +141,8 @@ async function carregarEmprestimos() {
                 Atualize a página e tente novamente.
             </p>
         `;
+    } finally {
+        carregandoEmprestimos = false;
     }
 }
 
@@ -129,14 +160,17 @@ async function criarEmprestimo(professor, notebooks) {
     });
 
     if (!resposta.ok) {
-        throw new Error("Não foi possível realizar o empréstimo.");
+        throw new Error(
+            "Não foi possível realizar o empréstimo."
+        );
     }
 
     const dados = await resposta.json();
 
     if (!dados.sucesso) {
         throw new Error(
-            dados.erro || "Não foi possível realizar o empréstimo."
+            dados.erro ||
+            "Não foi possível realizar o empréstimo."
         );
     }
 
@@ -156,14 +190,17 @@ async function devolverEmprestimo(id) {
     });
 
     if (!resposta.ok) {
-        throw new Error("Não foi possível registrar a devolução.");
+        throw new Error(
+            "Não foi possível registrar a devolução."
+        );
     }
 
     const dados = await resposta.json();
 
     if (!dados.sucesso) {
         throw new Error(
-            dados.erro || "Não foi possível registrar a devolução."
+            dados.erro ||
+            "Não foi possível registrar a devolução."
         );
     }
 
@@ -231,6 +268,10 @@ function renderizarEmprestimos() {
 }
 
 function abrirConfirmacaoDevolucao(id) {
+    if (devolvendoEmprestimo) {
+        return;
+    }
+
     const emprestimo = emprestimos.find(
         emprestimo => emprestimo.id === id
     );
@@ -252,13 +293,21 @@ function abrirConfirmacaoDevolucao(id) {
 }
 
 async function confirmarDevolucao() {
-    if (!emprestimoParaDevolver) {
+    if (!emprestimoParaDevolver || devolvendoEmprestimo) {
         return;
     }
 
     const id = emprestimoParaDevolver.id;
 
+    devolvendoEmprestimo = true;
+
+    btnCancelarDevolucao.disabled = true;
     btnConfirmarDevolucao.disabled = true;
+
+    btnConfirmarDevolucao.innerHTML = `
+        <span class="spinner"></span>
+        <span>Devolvendo...</span>
+    `;
 
     try {
         const resultado = await devolverEmprestimo(id);
@@ -278,74 +327,126 @@ async function confirmarDevolucao() {
 
         renderizarEmprestimos();
     } catch (erro) {
-        console.error("Erro ao devolver empréstimo:", erro);
+        console.error(
+            "Erro ao devolver empréstimo:",
+            erro
+        );
 
         alert(
             erro.message ||
             "Não foi possível registrar a devolução."
         );
     } finally {
+        devolvendoEmprestimo = false;
+
+        btnCancelarDevolucao.disabled = false;
         btnConfirmarDevolucao.disabled = false;
+
+        btnConfirmarDevolucao.innerHTML =
+            "Sim, devolver";
     }
 }
 
-formEmprestimo.addEventListener("submit", async event => {
-    event.preventDefault();
+formEmprestimo.addEventListener(
+    "submit",
+    async event => {
+        event.preventDefault();
 
-    const professor = professorInput.value.trim();
+        if (salvandoEmprestimo) {
+            return;
+        }
 
-    if (!professor) {
-        professorInput.focus();
-        return;
+        const professor = professorInput.value.trim();
+
+        if (!professor) {
+            professorInput.focus();
+            return;
+        }
+
+        if (professor.length > 100) {
+            alert(
+                "O nome do professor deve ter no máximo 100 caracteres."
+            );
+
+            professorInput.focus();
+
+            return;
+        }
+
+        if (notebooksSelecionados.size === 0) {
+            return;
+        }
+
+        const notebooks = [...notebooksSelecionados]
+            .sort((a, b) => a - b);
+
+        salvandoEmprestimo = true;
+
+        professorInput.disabled = true;
+        btnLimpar.disabled = true;
+        btnEmprestar.disabled = true;
+
+        btnEmprestar.innerHTML = `
+            <span class="spinner"></span>
+            <span>Salvando...</span>
+        `;
+
+        try {
+            const emprestimo = await criarEmprestimo(
+                professor,
+                notebooks
+            );
+
+            emprestimos.push(emprestimo);
+
+            console.log(
+                "Empréstimo realizado:",
+                emprestimo
+            );
+
+            renderizarEmprestimos();
+
+            limparSelecao();
+            formEmprestimo.reset();
+        } catch (erro) {
+            console.error(
+                "Erro ao realizar empréstimo:",
+                erro
+            );
+
+            alert(
+                erro.message ||
+                "Não foi possível realizar o empréstimo."
+            );
+        } finally {
+            salvandoEmprestimo = false;
+
+            professorInput.disabled = false;
+
+            btnEmprestar.innerHTML =
+                "Retirar notebooks";
+
+            atualizarSelecionados();
+        }
     }
+);
 
-    if (professor.length > 100) {
-        alert("O nome do professor deve ter no máximo 100 caracteres.");
-        professorInput.focus();
-        return;
+btnLimpar.addEventListener(
+    "click",
+    limparSelecao
+);
+
+btnCancelarDevolucao.addEventListener(
+    "click",
+    () => {
+        if (devolvendoEmprestimo) {
+            return;
+        }
+
+        emprestimoParaDevolver = null;
+        dialogDevolucao.close();
     }
-
-    if (notebooksSelecionados.size === 0) {
-        return;
-    }
-
-    const notebooks = [...notebooksSelecionados]
-        .sort((a, b) => a - b);
-
-    btnEmprestar.disabled = true;
-
-    try {
-        const emprestimo = await criarEmprestimo(
-            professor,
-            notebooks
-        );
-
-        emprestimos.push(emprestimo);
-
-        console.log("Empréstimo realizado:", emprestimo);
-
-        renderizarEmprestimos();
-
-        limparSelecao();
-        formEmprestimo.reset();
-    } catch (erro) {
-        console.error("Erro ao realizar empréstimo:", erro);
-
-        alert(
-            erro.message ||
-            "Não foi possível realizar o empréstimo."
-        );
-    } finally {
-        atualizarSelecionados();
-    }
-});
-
-btnLimpar.addEventListener("click", limparSelecao);
-
-btnCancelarDevolucao.addEventListener("click", () => {
-    emprestimoParaDevolver = null;
-    dialogDevolucao.close();
-});
+);
 
 btnConfirmarDevolucao.addEventListener(
     "click",
@@ -354,7 +455,8 @@ btnConfirmarDevolucao.addEventListener(
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
+        navigator.serviceWorker
+            .register("./sw.js")
             .then(registro => {
                 console.log(
                     "Service Worker registrado:",
@@ -372,5 +474,12 @@ if ("serviceWorker" in navigator) {
 
 criarNotebooks();
 atualizarSelecionados();
-renderizarEmprestimos();
+
+emprestimosContainer.innerHTML = `
+    <div class="loading-state">
+        <span class="spinner"></span>
+        <span>Carregando empréstimos...</span>
+    </div>
+`;
+
 carregarEmprestimos();
