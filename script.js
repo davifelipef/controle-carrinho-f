@@ -15,6 +15,8 @@ const mensagemDevolucao = document.querySelector("#mensagem-devolucao");
 const btnCancelarDevolucao = document.querySelector("#btn-cancelar-devolucao");
 const btnConfirmarDevolucao = document.querySelector("#btn-confirmar-devolucao");
 
+const toast = document.querySelector("#toast");
+
 const notebooksSelecionados = new Set();
 
 let emprestimos = [];
@@ -22,6 +24,7 @@ let emprestimoParaDevolver = null;
 let carregandoEmprestimos = false;
 let salvandoEmprestimo = false;
 let devolvendoEmprestimo = false;
+let toastTimeout;
 
 function criarNotebooks() {
     for (let numero = 1; numero <= TOTAL_NOTEBOOKS; numero++) {
@@ -61,9 +64,12 @@ function atualizarSelecionados() {
         .sort((a, b) => a - b);
 
     if (notebooks.length === 0) {
-        selecionadosElement.textContent = "Nenhum notebook selecionado";
+        selecionadosElement.textContent =
+            "Nenhum notebook selecionado";
+
         btnEmprestar.disabled = true;
         btnLimpar.disabled = true;
+
         return;
     }
 
@@ -80,6 +86,10 @@ function limparSelecao() {
         return;
     }
 
+    limparSelecaoInterna();
+}
+
+function limparSelecaoInterna() {
     notebooksSelecionados.clear();
 
     document
@@ -89,6 +99,21 @@ function limparSelecao() {
         });
 
     atualizarSelecionados();
+}
+
+function mostrarToast(mensagem) {
+    if (!toast) {
+        return;
+    }
+
+    clearTimeout(toastTimeout);
+
+    toast.textContent = mensagem;
+    toast.classList.add("show");
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
 }
 
 async function carregarEmprestimos() {
@@ -257,7 +282,8 @@ function renderizarEmprestimos() {
             </button>
         `;
 
-        const btnDevolver = card.querySelector(".btn-devolver");
+        const btnDevolver =
+            card.querySelector(".btn-devolver");
 
         btnDevolver.addEventListener("click", () => {
             abrirConfirmacaoDevolucao(emprestimo.id);
@@ -326,6 +352,10 @@ async function confirmarDevolucao() {
         dialogDevolucao.close();
 
         renderizarEmprestimos();
+
+        mostrarToast(
+            "Devolução registrada com sucesso!"
+        );
     } catch (erro) {
         console.error(
             "Erro ao devolver empréstimo:",
@@ -406,8 +436,12 @@ formEmprestimo.addEventListener(
 
             renderizarEmprestimos();
 
-            limparSelecao();
+            limparSelecaoInterna();
             formEmprestimo.reset();
+
+            mostrarToast(
+                "Empréstimo efetuado com sucesso!"
+            );
         } catch (erro) {
             console.error(
                 "Erro ao realizar empréstimo:",
