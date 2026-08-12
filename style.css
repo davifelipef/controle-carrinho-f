@@ -350,6 +350,13 @@ button:disabled {
     transform: translateY(0);
 }
 
+.footer {
+    padding: 0 0 1.5rem;
+    color: #9ca3af;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
 /* Responsividade */
 
 @media (max-width: 500px) {

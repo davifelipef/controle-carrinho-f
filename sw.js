@@ -1,4 +1,4 @@
-const CACHE_NAME = "controle-notebooks-v1";
+const CACHE_NAME = "controle-notebooks-v1.1.0";
 
 const ARQUIVOS = [
     "./",
